@@ -1,0 +1,17 @@
+.DS_Store
+.idea
+.vscode
+node_modules
+dist
+build
+coverage
+__pycache__
+.pytest_cache
+.mypy_cache
+.venv
+*.pyc
+*.pyo
+*.pyd
+*.tsbuildinfo
+backend/.env
+frontend/.env

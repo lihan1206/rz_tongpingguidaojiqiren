@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: tongping-db
+    environment:
+      POSTGRES_DB: tongping
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - tongping_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tongping"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+
+  backend:
+    build:
+      context: ./backend
+    container_name: tongping-backend
+    environment:
+      APP_NAME: 瞳骋轨道机器人远程诊断与维护管理系统
+      APP_SECRET: tongping-rail-robot-secret
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/tongping
+      TZ: Asia/Shanghai
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: tongping-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  tongping_pgdata:
+
